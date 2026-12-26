@@ -47,8 +47,10 @@ export default async function cloclo(pi: ExtensionAPI): Promise<void> {
     // pi can cancel its startup refresh, so `--model` relies on this list.
     models: await allModels(await readSavedList(savedListPath)),
     async refreshModels({ allowNetwork, baseUrl, credential, signal }) {
-      if (!allowNetwork) return allModels(await readSavedList(savedListPath), signal);
-      const listed = await fetchModelList(credential, baseUrl ?? "https://api.anthropic.com", signal);
+      const listed = allowNetwork
+        ? await fetchModelList(credential, baseUrl ?? "https://api.anthropic.com", signal)
+        : undefined;
+      if (!listed) return allModels(await readSavedList(savedListPath), signal);
       await saveList(savedListPath, listed);
       return allModels(listed, signal);
     },

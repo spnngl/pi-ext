@@ -1,6 +1,7 @@
 # cloclo Extension
 
 `user-models.ts` mirrors `packages/ai/src/providers/anthropic-user-models.ts` on the `feat/anthropic-user-models` branch of `spnngl/pi`: carry fixes over to both.
+One difference: only cloclo keeps the last list when Anthropic rejects the key.
 Once upstream pi ships that feature, delete `user-models.ts` and the provider registration in `index.ts`; the rest is not part of it.
 
 ## Reasons behind the design

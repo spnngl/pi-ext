@@ -6,8 +6,10 @@ import { Value } from "typebox/value";
 
 const TIMEOUT_MS = 15_000;
 
-/** Statuses that mean the key or address has no model list, unlike a failure worth retrying. */
-const NO_MODEL_LIST_STATUSES: ReadonlySet<number> = new Set([400, 401, 403, 404, 405, 501]);
+const REJECTED_KEY_STATUSES: ReadonlySet<number> = new Set([401, 403]);
+
+/** Statuses that mean the address has no model list, unlike a failure worth retrying. */
+const NO_MODEL_LIST_STATUSES: ReadonlySet<number> = new Set([400, 404, 405, 501]);
 
 const Nullable = <T extends Type.TSchema>(schema: T) => Type.Union([schema, Type.Null()]);
 const Capability = Type.Object({ supported: Type.Boolean() });
@@ -41,16 +43,17 @@ export function parseModelList(body: unknown): ListedModel[] {
 }
 
 /**
- * List the models the credential can use; empty when the key or address has no model list.
+ * List the models the credential can use: empty when the address has no model list, undefined without a
+ * key Anthropic accepts.
  * @throws on failures worth retrying, such as 429 or 5xx.
  */
 export async function fetchModelList(
   credential: Credential | undefined,
   baseUrl: string,
   signal: AbortSignal,
-): Promise<ListedModel[]> {
+): Promise<ListedModel[] | undefined> {
   const key = credential?.type === "oauth" ? credential.access : credential?.key;
-  if (!key) return [];
+  if (!key) return undefined;
   const response = await fetch(`${baseUrl.replace(/\/+$/, "")}/v1/models?limit=1000`, {
     headers: {
       accept: "application/json",
@@ -59,6 +62,7 @@ export async function fetchModelList(
     },
     signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
   });
+  if (REJECTED_KEY_STATUSES.has(response.status)) return undefined;
   if (NO_MODEL_LIST_STATUSES.has(response.status)) return [];
   if (!response.ok) throw new Error(`Anthropic model list request failed: ${response.status}`);
   return parseModelList(await response.json());

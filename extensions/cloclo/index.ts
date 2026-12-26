@@ -1,8 +1,9 @@
-/** Adds the Anthropic models your key can use but pi does not know. See AGENTS.md for the design. */
+/** Adds the Anthropic models your key can use but pi does not know, and `/fast`. See AGENTS.md for the design. */
 
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type ExtensionAPI, getAgentDir, ModelRuntime, type ProviderModelConfig } from "@earendil-works/pi-coding-agent";
+import { registerFastMode } from "./fast-mode.ts";
 import { fetchModelList, type ListedModel, missingModels, parseModelList } from "./user-models.ts";
 
 const PROVIDER = "anthropic";
@@ -24,6 +25,8 @@ async function saveList(path: string, data: readonly ListedModel[]): Promise<voi
 }
 
 export default async function cloclo(pi: ExtensionAPI): Promise<void> {
+  registerFastMode(pi);
+
   const savedListPath = join(getAgentDir(), "cloclo-models.json");
   const own = await ModelRuntime.create({ refreshOnCreate: false });
 

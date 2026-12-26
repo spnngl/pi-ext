@@ -1,6 +1,7 @@
 # cloclo Extension
 
 Adds the Anthropic models your key or login can use but pi does not know, such as limited-access ones, so you do not have to write them in `models.json`.
+Also adds `/fast`, a switch for Anthropic's fast mode.
 
 Requires pi 1.11.0 or later.
 
@@ -24,6 +25,17 @@ Add the directory to `extensions` in `~/.pi/agent/settings.json`:
 
 Name, limits, image input and thinking levels come from Anthropic. The rest is copied from the next older model pi knows, preferably of the same line.
 That includes your `modelOverrides` for the older model, such as `compat` settings: override the new model too if they do not suit it.
+
+## Fast mode
+
+`/fast` turns [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) on or off for the current model:
+up to 2.5 times faster output for twice the price. The footer shows `fast` while it applies.
+
+-   Before turning on, it asks Anthropic with a one-token request. If your organization or the model does not have fast mode, it stays off and shows the reason.
+-   Other models keep their normal speed.
+-   It is off each time pi starts, and compaction always runs at normal speed.
+-   Switching it mid-session resends the conversation uncached once, since the two speeds do not share a cache.
+-   pi shows the doubled price for replies Anthropic served fast. Mythos 5.2 still shows 0 until you set its price, as below.
 
 ## Prices and refusal fallbacks
 

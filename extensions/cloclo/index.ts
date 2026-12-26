@@ -7,6 +7,7 @@ import { registerFastMode } from "./fast-mode.ts";
 import { registerPlanUsage } from "./plan-usage.ts";
 import { registerReadPdf } from "./read-pdf.ts";
 import { fetchModelList, type ListedModel, missingModels, parseModelList } from "./user-models.ts";
+import { registerWebTools } from "./web.ts";
 
 const PROVIDER = "anthropic";
 
@@ -30,6 +31,7 @@ export default async function cloclo(pi: ExtensionAPI): Promise<void> {
   registerFastMode(pi);
   registerPlanUsage(pi);
   registerReadPdf(pi);
+  registerWebTools(pi);
 
   const savedListPath = join(getAgentDir(), "cloclo-models.json");
   const own = await ModelRuntime.create({ refreshOnCreate: false });

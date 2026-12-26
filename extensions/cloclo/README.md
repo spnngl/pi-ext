@@ -1,7 +1,7 @@
 # cloclo Extension
 
 Adds the Anthropic models your key or login can use but pi does not know, such as limited-access ones, so you do not have to write them in `models.json`.
-Also adds `/fast`, a switch for Anthropic's fast mode.
+Also adds `/fast`, a switch for Anthropic's fast mode, and shows your Claude plan's usage in the footer.
 
 Requires pi 1.11.0 or later.
 
@@ -36,6 +36,13 @@ up to 2.5 times faster output for twice the price. The footer shows `fast` while
 -   It is off each time pi starts, and compaction always runs at normal speed.
 -   Switching it mid-session resends the conversation uncached once, since the two speeds do not share a cache.
 -   pi shows the doubled price for replies Anthropic served fast. Mythos 5.2 still shows 0 until you set its price, as below.
+
+## Plan usage
+
+With a Claude login, the footer shows how much of your 5-hour and 7-day limits is used and when each resets, such as `5h 65% ↻ 23:00 · 7d 15% ↻ Thu 12:00`.
+
+-   It appears after the first reply and updates with each one, so it does not see what other apps use until then.
+-   It is hidden while a model of another provider is selected, and when Anthropic does not report these limits.
 
 ## Prices and refusal fallbacks
 

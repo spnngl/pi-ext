@@ -14,4 +14,7 @@ Once upstream pi ships that feature, delete `user-models.ts` and the provider re
 -   **Plan usage relies on undocumented headers.** Anthropic's rate limit docs do not mention `anthropic-ratelimit-unified-*`, so show nothing when they are missing instead of failing.
 -   **Keep PDFs in the tool result's `details`, add them per request.** pi's messages hold only text and images, and a PDF posing as an image would break the session on other providers.
 -   **Count tokens before accepting a PDF.** Anthropic refuses the whole request over one bad PDF, so a bad one in the session would fail every later request.
+-   **Run web tools in a side request.** pi drops the result blocks of tools Anthropic runs, so in the main request the model would lose them after one turn.
+-   **Use the 2025 web tool versions.** The 2026 ones filter results with code execution, which failed with `too_many_requests` on a Claude login.
+-   **Use Haiku for side requests.** The same search took $0.002 of tokens and 4 s, against $0.075 and 10 s on Opus 5.5. Update `SIDE_MODEL` in `web.ts` when Haiku 5.5 retires.
 -   **No request disguise.** Making pi's requests look like Claude Code's, as `pi-claude-max` does to change how Anthropic bills them, stays out of scope.

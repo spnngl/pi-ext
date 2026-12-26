@@ -1,7 +1,7 @@
 # cloclo Extension
 
 Adds the Anthropic models your key or login can use but pi does not know, such as limited-access ones, so you do not have to write them in `models.json`.
-Also adds `/fast`, a switch for Anthropic's fast mode, shows your Claude plan's usage in the footer, and lets Claude read PDFs.
+Also adds `/fast`, a switch for Anthropic's fast mode, shows your Claude plan's usage in the footer, and adds tools to read PDFs, search the web and fetch web pages.
 
 Requires pi 1.11.0 or later.
 
@@ -53,6 +53,19 @@ Ask about a PDF by its path. Claude reads it with the `read_pdf` tool and sees b
 -   A PDF stays in the conversation, and counts as input tokens, until compaction. Ask Claude to read it again after that.
 -   A copy is saved in the session file, so a resumed session still has it even if the file changed.
 -   Only Anthropic models see it. Models of other providers only see that a PDF was attached.
+
+## Web search and fetch
+
+The model can call two tools, both run by Anthropic through a side request to Claude Haiku 5.5:
+
+-   `web_search` returns a summary of what the results say, with their titles and URLs. Anthropic charges $10 per 1,000 searches on top of tokens, and one call makes up to 3.
+-   `web_fetch` returns a page's text, not a summary. It only costs tokens. Pages over 2,000 lines or 50 KB are cut, with the full text in a temporary file. PDFs are saved for `read_pdf`.
+
+Limits:
+
+-   `web_fetch` does not run JavaScript, and cannot reach localhost or pages behind a login. It can return a copy that is a few hours old.
+-   Both need an Anthropic login, also when a model of another provider calls them.
+-   pi's cost includes the side requests and the price of searches.
 
 ## Prices and refusal fallbacks
 

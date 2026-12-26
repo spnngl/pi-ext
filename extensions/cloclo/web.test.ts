@@ -23,11 +23,12 @@ const failed = (tool: string, error_code: string) => ({
 it("web_search and web_fetch return what a Haiku side request found", async () => {
   let call: { name: string; input: unknown } | undefined;
   let sideReply: Parameters<typeof streamedReply>[1] | string = [];
+  let stopReason = "end_turn";
   const sideRequests: unknown[] = [];
   mockAnthropic(({ model, tools, tool_choice }) => {
     if (model === "claude-haiku-5-5") {
       sideRequests.push([tools?.map(({ type }) => type), tool_choice]);
-      return typeof sideReply === "string" ? badRequest(sideReply) : streamedReply(model, sideReply);
+      return typeof sideReply === "string" ? badRequest(sideReply) : streamedReply(model, sideReply, { stopReason });
     }
     const next = call ? toolCall(crypto.randomUUID(), call.name, call.input) : textBlock("ok");
     call = undefined;
@@ -60,7 +61,12 @@ it("web_search and web_fetch return what a Haiku side request found", async () =
   assert.ok(page.cost > 0);
   assert.equal(found.cost.toFixed(6), (page.cost + 0.02).toFixed(6));
 
-  assert.deepEqual(sideRequests, [
+  stopReason = "max_tokens";
+  const cutOff = await search([results, textBlock("Node 2")]);
+  assert.match(cutOff.text, /^Node 2\n\n\[Cut off at the length limit\]\n\nSources:/);
+  stopReason = "end_turn";
+
+  assert.deepEqual(sideRequests.slice(0, 2), [
     [["web_fetch_20250910"], { type: "tool", name: "web_fetch" }],
     [["web_search_20250305"], { type: "tool", name: "web_search" }],
   ]);
@@ -75,6 +81,14 @@ it("web_search and web_fetch return what a Haiku side request found", async () =
 
   assert.partialDeepStrictEqual(await fetchPage([failed("web_fetch", "url_not_accessible")]), {
     text: "Anthropic could not fetch https://a.test: url_not_accessible",
+    isError: true,
+  });
+  assert.partialDeepStrictEqual(await fetchPage([failed("web_fetch", "url_not_in_prior_context")]), {
+    text: "Anthropic could not fetch https://a.test: not a public address",
+    isError: true,
+  });
+  assert.partialDeepStrictEqual(await fetchPage([fetched("text", "")]), {
+    text: "https://a.test returned no text; it may need JavaScript",
     isError: true,
   });
   assert.partialDeepStrictEqual(await search([failed("web_search", "max_uses_exceeded"), textBlock("Sorry")]), {

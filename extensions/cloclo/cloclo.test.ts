@@ -161,7 +161,7 @@ describe("extension", () => {
     });
   }
 
-  it("adds the missing model, keeps it offline and after a failed refresh", async () => {
+  it("adds the missing model, keeps it offline, with a rejected key and after a failed refresh", async () => {
     mockNetwork();
     const first = await startPi();
     const before = first.getModels("anthropic").map(({ id }) => id);
@@ -176,6 +176,12 @@ describe("extension", () => {
 
     const second = await startPi();
     assert.ok(second.getModel("anthropic", "claude-new-9"));
+
+    mockNetwork(401);
+    const rejected = await second.refresh({ allowNetwork: true, providers: ["anthropic"] });
+    assert.deepEqual([...rejected.errors], []);
+    assert.ok(second.getModel("anthropic", "claude-new-9"));
+    assert.ok((await startPi()).getModel("anthropic", "claude-new-9"));
 
     mockNetwork(529);
     const failed = await second.refresh({ allowNetwork: true, providers: ["anthropic"] });

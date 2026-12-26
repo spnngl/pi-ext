@@ -21,7 +21,7 @@ Add the directory to `extensions` in `~/.pi/agent/settings.json`:
 -   The list is saved in `~/.pi/agent/cloclo-models.json`, so `pi -p` and `pi --offline` know the models too.
 -   `pi update --models` does not load extensions, so it does not update this list.
 -   Models pi already knows, and those in your `models.json`, stay as they are.
--   Refreshing Anthropic's models, pi's own catalog included, needs a working login. With an expired one, log in again; saved models stay until then.
+-   Refreshing Anthropic's models, pi's own catalog included, needs a working login. With an expired or rejected one, log in again; saved models stay until then.
 
 Name, limits, image input and thinking levels come from Anthropic. The rest is copied from the next older model pi knows, preferably of the same line.
 That includes your `modelOverrides` for the older model, such as `compat` settings: override the new model too if they do not suit it.

@@ -1,7 +1,7 @@
 # cloclo Extension
 
 `user-models.ts` mirrors `packages/ai/src/providers/anthropic-user-models.ts` on the `feat/anthropic-user-models` branch of `spnngl/pi`: carry fixes over to both.
-Once upstream pi ships that feature, keep only `fast-mode.ts`, which is not part of it.
+Once upstream pi ships that feature, delete `user-models.ts` and the provider registration in `index.ts`; the rest is not part of it.
 
 ## Reasons behind the design
 
@@ -11,4 +11,5 @@ Once upstream pi ships that feature, keep only `fast-mode.ts`, which is not part
 -   **Pass `models` as well as `refreshModels`.** Each `registerProvider` starts a refresh nobody awaits, which can cancel the one pi awaits at startup. With `refreshModels` alone, saved models were
     missing in about 1 startup in 8.
 -   **Detect fast mode with a real request.** `/v1/models` does not report it, and `count_tokens` accepts `speed: "fast"` even where `/v1/messages` refuses it.
+-   **Plan usage relies on undocumented headers.** Anthropic's rate limit docs do not mention `anthropic-ratelimit-unified-*`, so show nothing when they are missing instead of failing.
 -   **No request disguise.** Making pi's requests look like Claude Code's, as `pi-claude-max` does to change how Anthropic bills them, stays out of scope.

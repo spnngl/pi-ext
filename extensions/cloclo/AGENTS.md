@@ -12,4 +12,6 @@ Once upstream pi ships that feature, delete `user-models.ts` and the provider re
     missing in about 1 startup in 8.
 -   **Detect fast mode with a real request.** `/v1/models` does not report it, and `count_tokens` accepts `speed: "fast"` even where `/v1/messages` refuses it.
 -   **Plan usage relies on undocumented headers.** Anthropic's rate limit docs do not mention `anthropic-ratelimit-unified-*`, so show nothing when they are missing instead of failing.
+-   **Keep PDFs in the tool result's `details`, add them per request.** pi's messages hold only text and images, and a PDF posing as an image would break the session on other providers.
+-   **Count tokens before accepting a PDF.** Anthropic refuses the whole request over one bad PDF, so a bad one in the session would fail every later request.
 -   **No request disguise.** Making pi's requests look like Claude Code's, as `pi-claude-max` does to change how Anthropic bills them, stays out of scope.

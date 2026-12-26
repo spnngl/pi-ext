@@ -1,0 +1,27 @@
+{
+  "name": "cloclo",
+  "version": "1.0.0",
+  "description": "Add the Anthropic models your key can use but pi does not know",
+  "type": "module",
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.11.0",
+    "@earendil-works/pi-coding-agent": "1.11.0",
+    "@types/node": "^26.0.0",
+    "typebox": "1.3.27",
+    "typescript": "^5.9.3"
+  }
+}

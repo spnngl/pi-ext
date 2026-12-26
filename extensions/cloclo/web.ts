@@ -75,8 +75,8 @@ async function runWebTool(
     },
   );
   if (stopReason === "error" || stopReason === "aborted") throw new Error(errorMessage ?? `${tool.name} ${stopReason}`);
-  const answer = content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-  return { answer, events, usage };
+  const text = content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+  return { answer: stopReason === "length" ? `${text}\n\n[Cut off at the length limit]` : text, events, usage };
 }
 
 const failureCode = (events: readonly unknown[]) =>
@@ -137,13 +137,19 @@ export function registerWebTools(pi: ExtensionAPI): void {
         signal,
       );
       const page = events.find((event) => Value.Check(FetchedPage, event));
-      if (!page) throw new Error(`Anthropic could not fetch ${url}: ${failureCode(events)}`);
+      if (!page) {
+        const code = failureCode(events);
+        // The prompt always holds the URL: Anthropic answers this for localhost.
+        const reason = code === "url_not_in_prior_context" ? "not a public address" : code;
+        throw new Error(`Anthropic could not fetch ${url}: ${reason}`);
+      }
       const { type, data } = page.content_block.content.content.source;
       const respond = (text: string) => ({ content: [{ type: "text" as const, text }], details: undefined, usage });
 
       if (type === "base64") {
         return respond(`This is a PDF, saved to ${await saveToTemporaryFile("page.pdf", data, "base64")}`);
       }
+      if (data.trim() === "") throw new Error(`${url} returned no text; it may need JavaScript`);
       const { content, truncated, outputLines, totalLines } = truncateHead(data);
       if (!truncated) return respond(content);
       const path = await saveToTemporaryFile("page.md", data, "utf8");

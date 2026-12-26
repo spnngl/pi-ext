@@ -70,9 +70,13 @@ export const toolCall = (id: string, name: string, input: unknown): Block => ({
 });
 
 /** A streamed reply, short enough that pi does not shrink the next request. */
-export function streamedReply(model: unknown, blocks: readonly Block[], extraUsage = {}): Response {
-  const usage = { input_tokens: 1_000, output_tokens: 1_000, ...extraUsage };
-  const stop_reason = blocks.some(({ start }) => start.type === "tool_use") ? "tool_use" : "end_turn";
+export function streamedReply(
+  model: unknown,
+  blocks: readonly Block[],
+  { speed, stopReason = "end_turn" }: { speed?: string; stopReason?: string } = {},
+): Response {
+  const usage = { input_tokens: 1_000, output_tokens: 1_000, speed };
+  const stop_reason = blocks.some(({ start }) => start.type === "tool_use") ? "tool_use" : stopReason;
   const message = { id: crypto.randomUUID(), type: "message", role: "assistant", model, content: [], usage };
   const events = [
     { type: "message_start", message },
